@@ -124,6 +124,23 @@ export const CATEGORY_TREE: CategoryGroup[] = [
   },
 ];
 
+export const CATEGORY_EMOJI: Record<string, string> = {
+  "remonty-wykonczenia": "🔨",
+  "drzwi-okna": "🚪",
+  hydraulika: "🚿",
+  elektryka: "⚡",
+  "klimatyzacja-wentylacja": "❄️",
+  "dach-elewacja": "🏠",
+  "ogrod-zewnatrz": "🌿",
+  "stolarka-meblowa": "🪚",
+  "sprzatanie-porzadek": "🧹",
+  "zlota-raczka": "🔧",
+};
+
+export function getCategoryEmoji(categoryId: string): string {
+  return CATEGORY_EMOJI[categoryId] ?? "📁";
+}
+
 const LEGACY_CATEGORY_MAP: Record<string, string> = {
   remonty: "remonty-wykonczenia",
   "drzwi-okna": "drzwi-okna",

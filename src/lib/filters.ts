@@ -10,10 +10,11 @@ export function filterCompanies(
     if (filters.type && company.type !== filters.type) return false;
     if (filters.minRating > 0 && company.rating < filters.minRating) return false;
 
-    if (filters.subcategoryId) {
-      if (!company.subcategoryIds.includes(filters.subcategoryId)) return false;
-    } else if (filters.categoryId) {
-      if (company.categoryId !== filters.categoryId) return false;
+    if (filters.selectedSubcategoryIds.length > 0) {
+      const matches = company.subcategoryIds.some((id) =>
+        filters.selectedSubcategoryIds.includes(id)
+      );
+      if (!matches) return false;
     }
 
     if (filters.query) {
@@ -40,8 +41,7 @@ export function filterCompanies(
 
 export const EMPTY_FILTERS: CatalogFilters = {
   city: "",
-  categoryId: "",
-  subcategoryId: "",
+  selectedSubcategoryIds: [],
   type: "",
   query: "",
   minRating: 0,

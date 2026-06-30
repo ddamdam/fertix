@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 import { StarRating } from "@/components/StarRating";
+import { LocationLabel } from "@/components/LocationLabel";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import type { Company } from "@/lib/types";
 import {
   formatCategoryPath,
@@ -54,9 +56,12 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
       <div className="lg:col-span-3">
         <div className="mb-6 flex flex-wrap items-start gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {c.name}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                {c.name}
+              </h1>
+              {c.verified && <VerifiedBadge size="md" />}
+            </div>
             {c.reviewCount > 0 && (
               <div className="mt-2">
                 <StarRating
@@ -67,11 +72,6 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
               </div>
             )}
           </div>
-          {c.verified && (
-            <span className="border border-fertix-black px-2 py-0.5 text-xs font-medium uppercase tracking-wide">
-              Zweryfikowana
-            </span>
-          )}
         </div>
 
         <dl className="mb-8 space-y-3 border-b border-fertix-border pb-8 text-sm">
@@ -99,14 +99,16 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
             <dd>{getTypeLabel(c.type)}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-28 shrink-0 text-fertix-muted">Miasto</dt>
-            <dd>{c.city}</dd>
+            <dt className="w-28 shrink-0 text-fertix-muted">Lokalizacja</dt>
+            <dd>
+              <LocationLabel city={c.city} />
+            </dd>
           </div>
         </dl>
 
         <section>
           <h2 className="mb-3 text-sm font-medium uppercase tracking-wide">
-            O firmie
+            Opis
           </h2>
           <p className="text-sm leading-relaxed text-fertix-muted sm:text-base">
             {c.description}
@@ -116,6 +118,7 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
         <PortfolioGallery
           portfolio={c.portfolio}
           subcategoryIds={c.subcategoryIds}
+          categoryId={c.categoryId}
         />
       </div>
 

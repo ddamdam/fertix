@@ -3,27 +3,44 @@ import Image from "next/image";
 import type { Company } from "@/lib/types";
 import { formatCategoryPath, getTypeLabel } from "@/lib/data";
 import { StarRating } from "@/components/StarRating";
+import { LocationLabel } from "@/components/LocationLabel";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 
 interface CompanyCardProps {
   company: Company;
+  variant?: "grid" | "list";
 }
 
-function CardThumbnail({ company }: { company: Company }) {
+function CardThumbnail({
+  company,
+  variant,
+}: {
+  company: Company;
+  variant: "grid" | "list";
+}) {
   const first = company.portfolio[0];
   if (!first) return null;
 
   const isExternal =
     first.src.startsWith("http://") || first.src.startsWith("https://");
 
+  const gridClass = "relative mb-4 aspect-[16/9] border border-fertix-border";
+  const listClass =
+    "relative h-28 w-full shrink-0 border border-fertix-border sm:h-32 sm:w-40";
+
   return (
-    <div className="relative mb-4 aspect-[16/9] border border-fertix-border">
+    <div className={variant === "list" ? listClass : gridClass}>
       {isExternal ? (
         <Image
           src={first.src}
           alt=""
           fill
           className="object-cover"
-          sizes="(max-width: 640px) 100vw, 50vw"
+          sizes={
+            variant === "list"
+              ? "160px"
+              : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          }
         />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
@@ -33,29 +50,23 @@ function CardThumbnail({ company }: { company: Company }) {
   );
 }
 
-export function CompanyCard({ company }: CompanyCardProps) {
+function CardMeta({ company }: { company: Company }) {
   return (
-    <Link
-      href={`/firma/${company.id}`}
-      className="group block border border-fertix-border bg-white p-5 transition-colors hover:border-fertix-black"
-    >
-      <CardThumbnail company={company} />
-
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div>
+    <>
+      <div className="mb-3">
+        <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-base font-semibold leading-snug group-hover:underline sm:text-lg">
             {company.name}
           </h2>
-          <p className="mt-0.5 text-sm text-fertix-muted">
-            {formatCategoryPath(company.categoryId, company.subcategoryIds)} ·{" "}
-            {company.city}
-          </p>
+          {company.verified && (
+            <VerifiedBadge size="sm" showLabel={false} />
+          )}
         </div>
-        {company.verified && (
-          <span className="border border-fertix-black px-2 py-0.5 text-xs font-medium uppercase tracking-wide">
-            Zweryfikowana
-          </span>
-        )}
+        <p className="mt-0.5 text-sm text-fertix-muted">
+            {formatCategoryPath(company.categoryId, company.subcategoryIds)}
+            <span className="mx-1.5 text-fertix-border">·</span>
+            <LocationLabel city={company.city} />
+          </p>
       </div>
 
       <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-fertix-muted">
@@ -79,6 +90,32 @@ export function CompanyCard({ company }: CompanyCardProps) {
           )}
         </span>
       </div>
+    </>
+  );
+}
+
+export function CompanyCard({ company, variant = "grid" }: CompanyCardProps) {
+  if (variant === "list") {
+    return (
+      <Link
+        href={`/firma/${company.id}`}
+        className="group flex flex-col gap-4 border border-fertix-border bg-white p-4 transition-colors hover:border-fertix-black sm:flex-row sm:items-stretch sm:p-5"
+      >
+        <CardThumbnail company={company} variant="list" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <CardMeta company={company} />
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <Link
+      href={`/firma/${company.id}`}
+      className="group block h-full border border-fertix-border bg-white p-5 transition-colors hover:border-fertix-black"
+    >
+      <CardThumbnail company={company} variant="grid" />
+      <CardMeta company={company} />
     </Link>
   );
 }

@@ -37,8 +37,7 @@ export interface ContactSubmission {
 
 export interface CatalogFilters {
   city: string;
-  categoryId: string;
-  subcategoryId: string;
+  selectedSubcategoryIds: string[];
   type: string;
   query: string;
   minRating: number;

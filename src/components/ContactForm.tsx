@@ -12,7 +12,6 @@ const fieldClass =
   "w-full border border-fertix-border bg-white px-3 py-2.5 text-sm transition-colors placeholder:text-fertix-muted hover:border-fertix-black";
 
 export function ContactForm({ company }: ContactFormProps) {
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -23,8 +22,8 @@ export function ContactForm({ company }: ContactFormProps) {
     e.preventDefault();
     setError("");
 
-    if (!name.trim() || !message.trim()) {
-      setError("Imię i wiadomość są wymagane.");
+    if (!message.trim()) {
+      setError("Wiadomość jest wymagana.");
       return;
     }
 
@@ -37,7 +36,7 @@ export function ContactForm({ company }: ContactFormProps) {
       id: generateId(),
       companyId: company.id,
       companyName: company.name,
-      name: name.trim(),
+      name: "",
       email: email.trim(),
       phone: phone.trim(),
       message: message.trim(),
@@ -62,21 +61,6 @@ export function ContactForm({ company }: ContactFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="contact-name" className="mb-1 block text-sm font-medium">
-          Imię i nazwisko
-        </label>
-        <input
-          id="contact-name"
-          type="text"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className={fieldClass}
-          placeholder="Jan Kowalski"
-        />
-      </div>
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
