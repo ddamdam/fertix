@@ -13,9 +13,10 @@ Katalog fachowców — Next.js + Supabase.
 
 1. Utwórz projekt: [https://bnyeuntqtuiendnyxcks.supabase.co](https://bnyeuntqtuiendnyxcks.supabase.co)
 2. W **SQL Editor** uruchom plik `supabase/schema.sql`
-3. Skopiuj `.env.local.example` → `.env.local` i uzupełnij klucze z **Settings → API**:
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (zalecany do zapisu po stronie serwera)
+3. Skopiuj `.env.local.example` → `.env.local` i wklej klucze z **Connect → Next.js** (lub **Settings → API**):
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (nowy format, `sb_publishable_...`)
+   - albo `NEXT_PUBLIC_SUPABASE_ANON_KEY` (stary format — oba działają)
+   - opcjonalnie `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` do zapisu po serwerze
 4. (Opcjonalnie) Zaimportuj dane testowe: `npm run db:seed`
 
 ## Google Maps — opinie

@@ -1,22 +1,22 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import {
+  getSupabasePublicKey,
+  getSupabaseSecretKey,
+  isSupabaseConfigured,
+} from "./env";
 
 let browserClient: SupabaseClient | null = null;
 
-export function isSupabaseConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-}
+export { isSupabaseConfigured };
 
 export function createBrowserClient(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
 
+  const key = getSupabasePublicKey();
+  if (!key) return null;
+
   if (!browserClient) {
-    browserClient = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    browserClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key);
   }
 
   return browserClient;
@@ -25,9 +25,8 @@ export function createBrowserClient(): SupabaseClient | null {
 export function createServerClient(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
 
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const key = getSupabaseSecretKey() || getSupabasePublicKey();
+  if (!key) return null;
 
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key);
 }
