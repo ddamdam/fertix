@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Company } from "@/lib/types";
 import { formatCategoryPath, getTypeLabel } from "@/lib/data";
+import { getDisplayRating } from "@/lib/normalize-company";
 import { StarRating } from "@/components/StarRating";
 import { LocationLabel } from "@/components/LocationLabel";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -51,6 +52,8 @@ function CardThumbnail({
 }
 
 function CardMeta({ company }: { company: Company }) {
+  const display = getDisplayRating(company);
+
   return (
     <>
       <div className="mb-3">
@@ -63,10 +66,10 @@ function CardMeta({ company }: { company: Company }) {
           )}
         </div>
         <p className="mt-0.5 text-sm text-fertix-muted">
-            {formatCategoryPath(company.categoryId, company.subcategoryIds)}
-            <span className="mx-1.5 text-fertix-border">·</span>
-            <LocationLabel city={company.city} />
-          </p>
+          {formatCategoryPath(company.categoryId, company.subcategoryIds)}
+          <span className="mx-1.5 text-fertix-border">·</span>
+          <LocationLabel city={company.city} />
+        </p>
       </div>
 
       <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-fertix-muted">
@@ -74,10 +77,10 @@ function CardMeta({ company }: { company: Company }) {
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-fertix-border pt-3">
-        {company.reviewCount > 0 ? (
+        {display.reviewCount > 0 ? (
           <StarRating
-            value={company.rating}
-            reviewCount={company.reviewCount}
+            value={display.rating}
+            reviewCount={display.reviewCount}
             size="sm"
           />
         ) : (
@@ -85,6 +88,7 @@ function CardMeta({ company }: { company: Company }) {
         )}
         <span className="text-xs uppercase tracking-wide text-fertix-muted">
           {getTypeLabel(company.type)}
+          {display.source === "google" && " · Google"}
           {company.portfolio.length > 0 && (
             <> · {company.portfolio.length} zdj.</>
           )}

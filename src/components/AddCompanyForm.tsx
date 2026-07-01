@@ -6,7 +6,7 @@ import type { ContractorType, PortfolioPhoto } from "@/lib/types";
 import { CATEGORY_TREE, CITIES, CONTRACTOR_TYPES } from "@/lib/data";
 import { getSubcategoriesForCategory } from "@/lib/categories";
 import { PortfolioUploader } from "@/components/PortfolioUploader";
-import { generateId, saveCompany } from "@/lib/storage";
+import { createCompanyAction } from "@/app/actions/company-actions";
 
 const fieldClass =
   "w-full border border-fertix-border bg-white px-3 py-2.5 text-sm transition-colors placeholder:text-fertix-muted hover:border-fertix-black";
@@ -20,9 +20,11 @@ export function AddCompanyForm() {
   const [city, setCity] = useState(CITIES[0]);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [description, setDescription] = useState("");
   const [portfolio, setPortfolio] = useState<PortfolioPhoto[]>([]);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const availableSubcategories = getSubcategoriesForCategory(categoryId);
 
@@ -48,7 +50,7 @@ export function AddCompanyForm() {
     });
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
@@ -62,10 +64,9 @@ export function AddCompanyForm() {
       return;
     }
 
-    const id = generateId();
+    setSubmitting(true);
 
-    saveCompany({
-      id,
+    const result = await createCompanyAction({
       name: name.trim(),
       type,
       categoryId,
@@ -75,13 +76,17 @@ export function AddCompanyForm() {
       email: email.trim(),
       description: description.trim(),
       portfolio,
-      rating: 0,
-      reviewCount: 0,
-      verified: false,
-      createdAt: new Date().toISOString().slice(0, 10),
+      googleMapsUrl: googleMapsUrl.trim() || undefined,
     });
 
-    router.push(`/firma/${id}`);
+    setSubmitting(false);
+
+    if (result.error || !result.company) {
+      setError(result.error ?? "Nie udało się zapisać profilu.");
+      return;
+    }
+
+    router.push(`/firma/${result.company.id}`);
   }
 
   return (
@@ -214,6 +219,28 @@ export function AddCompanyForm() {
 
         <div>
           <label
+            htmlFor="add-google-maps"
+            className="mb-1 block text-sm font-medium"
+          >
+            📍 Link Google Maps{" "}
+            <span className="font-normal text-fertix-muted">(opcjonalnie)</span>
+          </label>
+          <input
+            id="add-google-maps"
+            type="url"
+            value={googleMapsUrl}
+            onChange={(e) => setGoogleMapsUrl(e.target.value)}
+            className={fieldClass}
+            placeholder="https://maps.google.com/..."
+          />
+          <p className="mt-1 text-xs text-fertix-muted">
+            Wklej link do wizytówki Google — opinie można zsynchronizować
+            automatycznie (wymaga GOOGLE_PLACES_API_KEY).
+          </p>
+        </div>
+
+        <div>
+          <label
             htmlFor="add-description"
             className="mb-1 block text-sm font-medium"
           >
@@ -255,9 +282,10 @@ export function AddCompanyForm() {
 
       <button
         type="submit"
-        className="w-full border border-fertix-black bg-fertix-black py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-fertix-black sm:w-auto sm:px-8"
+        disabled={submitting}
+        className="w-full border border-fertix-black bg-fertix-black py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-fertix-black disabled:opacity-50 sm:w-auto sm:px-8"
       >
-        Opublikuj profil
+        {submitting ? "Zapisywanie…" : "Opublikuj profil"}
       </button>
     </form>
   );

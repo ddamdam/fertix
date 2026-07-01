@@ -10,10 +10,14 @@ import type { CatalogViewMode } from "@/lib/catalog-view";
 import { getViewGridClass } from "@/lib/catalog-view";
 import type { CatalogSort } from "@/lib/sort-companies";
 import { DEFAULT_SORT, sortCompanies } from "@/lib/sort-companies";
-import { getAllCompanies } from "@/lib/storage";
+import type { Company } from "@/lib/types";
 
 const VIEW_STORAGE_KEY = "fertix_catalog_view";
 const SORT_STORAGE_KEY = "fertix_catalog_sort";
+
+interface CatalogProps {
+  initialCompanies: Company[];
+}
 
 function loadViewMode(): CatalogViewMode {
   if (typeof window === "undefined") return "grid-2";
@@ -40,17 +44,14 @@ function loadSort(): CatalogSort {
   return DEFAULT_SORT;
 }
 
-export function Catalog() {
-  const [companies, setCompanies] = useState<ReturnType<typeof getAllCompanies>>(
-    []
-  );
+export function Catalog({ initialCompanies }: CatalogProps) {
+  const [companies] = useState<Company[]>(initialCompanies);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid-2");
   const [sort, setSort] = useState<CatalogSort>(DEFAULT_SORT);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setCompanies(getAllCompanies());
     setViewMode(loadViewMode());
     setSort(loadSort());
     setMounted(true);

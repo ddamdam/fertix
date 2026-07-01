@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CompanyProfile } from "@/components/CompanyProfile";
+import { CompanyProfile, CompanyNotFound } from "@/components/CompanyProfile";
+import { fetchCompanyById } from "@/lib/companies";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -7,6 +8,7 @@ interface PageProps {
 
 export default async function CompanyPage({ params }: PageProps) {
   const { id } = await params;
+  const company = await fetchCompanyById(id);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -17,7 +19,7 @@ export default async function CompanyPage({ params }: PageProps) {
         ← Wróć do katalogu
       </Link>
 
-      <CompanyProfile id={id} />
+      {company ? <CompanyProfile company={company} /> : <CompanyNotFound />}
     </div>
   );
 }

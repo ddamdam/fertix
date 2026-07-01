@@ -1,13 +1,31 @@
 # FERTIX
 
-Katalog fachowców — MVP w Next.js.
+Katalog fachowców — Next.js + Supabase.
 
 ## Stack
 
 - Next.js 16 (App Router)
 - Tailwind CSS 4
-- TypeScript
-- Dane testowe w localStorage (Firebase w planach)
+- Supabase (PostgreSQL)
+- Google Places API (opcjonalnie — synchronizacja opinii)
+
+## Konfiguracja Supabase
+
+1. Utwórz projekt: [https://bnyeuntqtuiendnyxcks.supabase.co](https://bnyeuntqtuiendnyxcks.supabase.co)
+2. W **SQL Editor** uruchom plik `supabase/schema.sql`
+3. Skopiuj `.env.local.example` → `.env.local` i uzupełnij klucze z **Settings → API**:
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (zalecany do zapisu po stronie serwera)
+4. (Opcjonalnie) Zaimportuj dane testowe: `npm run db:seed`
+
+## Google Maps — opinie
+
+1. W formularzu dodawania firmy wklej **link Google Maps**
+2. Ustaw `GOOGLE_PLACES_API_KEY` w `.env.local` (Google Cloud Console → Places API New)
+3. Przy zapisie profilu opinie synchronizują się automatycznie
+4. Na profilu firmy: przycisk **Odśwież opinie Google**
+
+Bez klucza API link do mapy działa, ale opinie nie pobiorą się automatycznie.
 
 ## Uruchomienie
 
@@ -18,10 +36,10 @@ npm run dev
 
 Aplikacja: [http://localhost:3000](http://localhost:3000)
 
-## Funkcje MVP
+## Skrypty
 
-- Katalog wykonawców z filtrami (miasto, kategoria, podkategoria, typ, ocena)
-- 10 kategorii głównych z podkategoriami
-- Profile firm ze zdjęciami portfolio per podkategoria
-- Formularz kontaktowy
-- Rejestracja profilu wykonawcy
+| Komenda | Opis |
+|---------|------|
+| `npm run dev` | Serwer deweloperski |
+| `npm run build` | Build produkcyjny |
+| `npm run db:seed` | Import mockowych firm do Supabase |

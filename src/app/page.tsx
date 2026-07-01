@@ -1,6 +1,9 @@
 import { Catalog } from "@/components/Catalog";
+import { fetchAllCompanies } from "@/lib/companies";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const companies = await fetchAllCompanies();
+
   return (
     <>
       <section className="border-b border-fertix-border">
@@ -19,7 +22,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Catalog />
+      <Catalog initialCompanies={companies} />
     </>
   );
 }

@@ -10,8 +10,8 @@ export default function AddCompanyPage() {
         Dodaj swój profil
       </h1>
       <p className="mt-3 mb-8 text-sm leading-relaxed text-fertix-muted">
-        Załóż wizytówkę w katalogu FERTIX. Wybierz kategorię, podkategorie usług
-        i dodaj zdjęcia realizacji. Profil trafi do bazy testowej (localStorage).
+        Załóż wizytówkę w katalogu FERTIX. Profil trafi do bazy Supabase.
+        Możesz dodać link Google Maps — opinie zsynchronizują się automatycznie.
       </p>
 
       <AddCompanyForm />

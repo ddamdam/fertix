@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { PortfolioPhoto } from "@/lib/types";
 import { getSubcategoryLabel, getSubcategoriesForCategory } from "@/lib/categories";
 import { processImageFile } from "@/lib/image-utils";
-import { generateId } from "@/lib/storage";
+import { generateId } from "@/lib/companies";
 
 const MAX_PHOTOS_PER_SUBCATEGORY = 6;
 

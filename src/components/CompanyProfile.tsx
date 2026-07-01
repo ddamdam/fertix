@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
+import { GoogleReviews } from "@/components/GoogleReviews";
+import { SyncGoogleButton } from "@/components/SyncGoogleButton";
 import { StarRating } from "@/components/StarRating";
 import { LocationLabel } from "@/components/LocationLabel";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -13,43 +14,14 @@ import {
   getSubcategoryLabel,
   getTypeLabel,
 } from "@/lib/data";
-import { getCompanyByIdFromAll } from "@/lib/storage";
+import { getDisplayRating } from "@/lib/normalize-company";
 
 interface CompanyProfileProps {
-  id: string;
+  company: Company;
 }
 
-export function CompanyProfile({ id }: CompanyProfileProps) {
-  const [company, setCompany] = useState<Company | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const found = getCompanyByIdFromAll(id);
-    setCompany(found ?? null);
-    setLoaded(true);
-  }, [id]);
-
-  if (!loaded) {
-    return <p className="text-sm text-fertix-muted">Ładowanie profilu…</p>;
-  }
-
-  if (!company) {
-    return (
-      <div className="py-12 text-center">
-        <p className="text-sm text-fertix-muted">
-          Ten profil nie istnieje lub został usunięty.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-block border border-fertix-black px-6 py-2.5 text-sm transition-colors hover:bg-fertix-black hover:text-white"
-        >
-          Wróć do katalogu
-        </Link>
-      </div>
-    );
-  }
-
-  const c = company;
+export function CompanyProfile({ company: c }: CompanyProfileProps) {
+  const display = getDisplayRating(c);
 
   return (
     <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
@@ -62,13 +34,18 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
               </h1>
               {c.verified && <VerifiedBadge size="md" />}
             </div>
-            {c.reviewCount > 0 && (
+            {display.reviewCount > 0 && (
               <div className="mt-2">
                 <StarRating
-                  value={c.rating}
-                  reviewCount={c.reviewCount}
+                  value={display.rating}
+                  reviewCount={display.reviewCount}
                   size="md"
                 />
+                {display.source === "google" && (
+                  <p className="mt-1 text-xs text-fertix-muted">
+                    Ocena z Google Maps
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -104,6 +81,21 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
               <LocationLabel city={c.city} />
             </dd>
           </div>
+          {c.googleMapsUrl && (
+            <div className="flex gap-2">
+              <dt className="w-28 shrink-0 text-fertix-muted">Google Maps</dt>
+              <dd>
+                <a
+                  href={c.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-fertix-black underline-offset-2 hover:underline"
+                >
+                  Zobacz na mapie →
+                </a>
+              </dd>
+            </div>
+          )}
         </dl>
 
         <section>
@@ -120,6 +112,14 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
           subcategoryIds={c.subcategoryIds}
           categoryId={c.categoryId}
         />
+
+        <GoogleReviews company={c} />
+
+        {c.googleMapsUrl && (
+          <div className="mt-4">
+            <SyncGoogleButton companyId={c.id} />
+          </div>
+        )}
       </div>
 
       <aside className="lg:col-span-2">
@@ -153,6 +153,22 @@ export function CompanyProfile({ id }: CompanyProfileProps) {
           <ContactForm company={c} />
         </div>
       </aside>
+    </div>
+  );
+}
+
+export function CompanyNotFound() {
+  return (
+    <div className="py-12 text-center">
+      <p className="text-sm text-fertix-muted">
+        Ten profil nie istnieje lub został usunięty.
+      </p>
+      <Link
+        href="/"
+        className="mt-6 inline-block border border-fertix-black px-6 py-2.5 text-sm transition-colors hover:bg-fertix-black hover:text-white"
+      >
+        Wróć do katalogu
+      </Link>
     </div>
   );
 }

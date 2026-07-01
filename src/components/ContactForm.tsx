@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Company } from "@/lib/types";
-import { generateId, saveContactSubmission } from "@/lib/storage";
+import { submitContactAction } from "@/app/actions/company-actions";
 
 interface ContactFormProps {
   company: Company;
@@ -17,8 +17,9 @@ export function ContactForm({ company }: ContactFormProps) {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
@@ -32,16 +33,22 @@ export function ContactForm({ company }: ContactFormProps) {
       return;
     }
 
-    saveContactSubmission({
-      id: generateId(),
+    setSubmitting(true);
+
+    const result = await submitContactAction({
       companyId: company.id,
       companyName: company.name,
-      name: "",
       email: email.trim(),
       phone: phone.trim(),
       message: message.trim(),
-      createdAt: new Date().toISOString(),
     });
+
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.error ?? "Nie udało się wysłać wiadomości.");
+      return;
+    }
 
     setSubmitted(true);
   }
@@ -51,9 +58,7 @@ export function ContactForm({ company }: ContactFormProps) {
       <div className="border border-fertix-black p-6">
         <p className="font-medium">Wiadomość wysłana</p>
         <p className="mt-2 text-sm text-fertix-muted">
-          {company.name} otrzyma Twoje zapytanie. W wersji produkcyjnej
-          trafi też na e-mail wykonawcy — na razie zapisujemy je lokalnie
-          (test).
+          {company.name} otrzyma Twoje zapytanie.
         </p>
       </div>
     );
@@ -122,9 +127,10 @@ export function ContactForm({ company }: ContactFormProps) {
 
       <button
         type="submit"
-        className="w-full border border-fertix-black bg-fertix-black py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-fertix-black sm:w-auto sm:px-8"
+        disabled={submitting}
+        className="w-full border border-fertix-black bg-fertix-black py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-fertix-black disabled:opacity-50 sm:w-auto sm:px-8"
       >
-        Wyślij zapytanie
+        {submitting ? "Wysyłanie…" : "Wyślij zapytanie"}
       </button>
     </form>
   );
